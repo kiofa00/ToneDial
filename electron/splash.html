@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <title>ToneDial</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: transparent;
+      font-family: 'Segoe UI Variable', 'Segoe UI', system-ui, -apple-system, sans-serif;
+      color: #ffffff;
+      user-select: none;
+      -webkit-app-region: drag;
+    }
+
+    /* Full-Bleed Deep Ocean Canvas (no inner card, no outer padding, no drop-shadow box) */
+    .splash-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      border-radius: 16px;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 42%, #132A46 0%, #08101C 65%, #04080F 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      opacity: 1;
+      transform: scale(1);
+      transform-origin: center center;
+      will-change: opacity, transform;
+      animation: canvasIn 220ms ease-out forwards;
+    }
+
+    .splash-canvas.is-exiting {
+      opacity: 0 !important;
+      transform: scale(1.03) !important;
+      transition: opacity 400ms cubic-bezier(0.22, 1, 0.36, 1), transform 400ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes canvasIn {
+      from { opacity: 0; transform: scale(0.985); }
+      to   { opacity: 1; transform: scale(1); }
+    }
+
+    /* Subtle fixed noise texture */
+    .noise-overlay {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.03;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+
+    /* Atmospheric Background Layers (z-index: 1, opacity: 0.45) */
+    .atmosphere {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      opacity: 0.45;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .constellation-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+
+    .star-dot {
+      animation: twinkle 4.2s ease-in-out infinite;
+    }
+
+    @keyframes twinkle {
+      0%, 100% { opacity: 0.22; transform: scale(0.85); }
+      50%      { opacity: 1; transform: scale(1.18); }
+    }
+
+    /* 3 layered, ultra-thin SVG bezier ocean wave lines behind lower half of logo */
+    .waves-layer {
+      position: absolute;
+      left: -12%;
+      width: 124%;
+      top: 112px;
+      height: 82px;
+      filter: drop-shadow(0 0 8px rgba(34, 211, 238, 0.45));
+    }
+
+    .wave-drift-1 {
+      animation: waveDriftA 9s ease-in-out infinite;
+    }
+
+    .wave-drift-2 {
+      animation: waveDriftB 11.5s ease-in-out infinite;
+    }
+
+    .wave-drift-3 {
+      animation: waveDriftA 14s ease-in-out infinite reverse;
+    }
+
+    @keyframes waveDriftA {
+      0%, 100% { transform: translateX(-14px) translateY(0px); }
+      50%      { transform: translateX(14px) translateY(-2px); }
+    }
+
+    @keyframes waveDriftB {
+      0%, 100% { transform: translateX(16px) translateY(1.5px); }
+      50%      { transform: translateX(-16px) translateY(-1.5px); }
+    }
+
+    /* Hero Emblem (z-index: 2) */
+    .hero-wrap {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .emblem-img {
+      width: 156px;
+      height: 156px;
+      object-fit: contain;
+      filter: drop-shadow(0 0 24px rgba(245, 194, 107, 0.35));
+      animation: emblemFloat 4s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    @keyframes emblemFloat {
+      0%, 100% { transform: translateY(0px); }
+      50%      { transform: translateY(-4px); }
+    }
+
+    /* Typography */
+    .title {
+      margin-top: 6px;
+      font-size: 32px;
+      font-weight: 800;
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+      background: linear-gradient(135deg, #FFF3C4 0%, #F5C26B 50%, #D97706 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .subtitle {
+      margin-top: 4px;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.25em;
+      color: #C5A059;
+    }
+
+    /* Sailing Ship Progress Bar */
+    .progress-section {
+      margin-top: 22px;
+      width: 260px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .bar-wrap {
+      position: relative;
+      width: 260px;
+      height: 14px;
+      display: flex;
+      align-items: center;
+    }
+
+    .track {
+      position: relative;
+      width: 260px;
+      height: 3px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.1);
+      overflow: hidden;
+    }
+
+    .fill {
+      height: 100%;
+      width: 14%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #22D3EE 0%, #F59E0B 100%);
+      box-shadow: 0 0 10px rgba(34, 211, 238, 0.5), 0 0 8px rgba(245, 158, 11, 0.45);
+      transition: width 320ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .ship-tip {
+      position: absolute;
+      left: 14%;
+      top: -10px;
+      transform: translateX(-52%);
+      pointer-events: none;
+      transition: left 320ms cubic-bezier(0.22, 1, 0.36, 1);
+      filter: drop-shadow(0 0 8px rgba(251, 191, 36, 0.72)) drop-shadow(0 0 5px rgba(34, 211, 238, 0.5));
+    }
+
+    .ship-bob {
+      animation: shipBob 1.7s ease-in-out infinite;
+    }
+
+    @keyframes shipBob {
+      0%, 100% { transform: translateY(0px) rotate(-2deg); }
+      50%      { transform: translateY(-2px) rotate(2.5deg); }
+    }
+
+    #status {
+      font-size: 12px;
+      font-weight: 400;
+      color: rgba(255, 255, 255, 0.7);
+      text-align: center;
+      min-height: 16px;
+    }
+  </style>
+</head>
+<body>
+  <div id="splash-canvas" class="splash-canvas">
+    <div class="noise-overlay"></div>
+
+    <!-- Atmospheric Background Layers (z-index: 1, opacity: 0.45) -->
+    <div class="atmosphere">
+      <svg class="constellation-svg" viewBox="0 0 520 360" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <!-- Ultra-faint dashed nautical constellation lines on left and right -->
+        <g stroke="#22D3EE" stroke-width="0.9" stroke-dasharray="3 4" opacity="0.15">
+          <polyline points="42,58 78,42 118,68 92,102 42,58"/>
+          <line x1="118" y1="68" x2="160" y2="54"/>
+          <polyline points="362,56 404,40 448,66 476,46"/>
+          <polyline points="404,40 422,94 468,108 448,66"/>
+        </g>
+
+        <!-- 20 glowing cyan (#22D3EE) & gold (#FDE08D) twinkling star dots (1.5px-3px) across upper half -->
+        <g id="starfield"></g>
+      </svg>
+
+      <!-- 3 layered, ultra-thin SVG bezier wave lines horizontally across middle behind lower half of logo -->
+      <svg class="waves-layer" viewBox="0 0 640 82" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="cyanWaveFade" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#22D3EE" stop-opacity="0"/>
+            <stop offset="22%" stop-color="#22D3EE" stop-opacity="0.9"/>
+            <stop offset="50%" stop-color="#22D3EE" stop-opacity="0.5"/>
+            <stop offset="78%" stop-color="#22D3EE" stop-opacity="0.9"/>
+            <stop offset="100%" stop-color="#22D3EE" stop-opacity="0"/>
+          </linearGradient>
+        </defs>
+        <path
+          class="wave-drift-1"
+          d="M0 40 C 70 18, 125 62, 195 38 C 265 14, 325 60, 395 36 C 465 12, 535 58, 640 36"
+          stroke="url(#cyanWaveFade)"
+          stroke-width="1.5"
+          stroke-linecap="round"
+        />
+        <path
+          class="wave-drift-2"
+          d="M0 50 C 80 68, 150 26, 230 48 C 310 70, 380 28, 460 50 C 540 70, 590 36, 640 48"
+          stroke="url(#cyanWaveFade)"
+          stroke-width="1.5"
+          stroke-opacity="0.72"
+          stroke-linecap="round"
+        />
+        <path
+          class="wave-drift-3"
+          d="M0 60 C 95 40, 165 74, 255 54 C 345 34, 415 72, 505 52 C 565 38, 605 58, 640 54"
+          stroke="url(#cyanWaveFade)"
+          stroke-width="1.5"
+          stroke-opacity="0.48"
+          stroke-linecap="round"
+        />
+      </svg>
+    </div>
+
+    <!-- Hero Emblem + Typography + Sailing Ship Progress Bar (z-index: 2) -->
+    <div class="hero-wrap">
+      <img
+        id="splash-logo"
+        class="emblem-img"
+        src="../dist/splash-logo.png"
+        onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='../public/splash-logo.png';}"
+        alt="ToneDial"
+        draggable="false"
+      />
+
+      <div class="title">ToneDial</div>
+      <div class="subtitle">GRAND LINE AUDIO</div>
+
+      <div class="progress-section">
+        <div class="bar-wrap">
+          <div class="track">
+            <div id="bar-fill" class="fill"></div>
+          </div>
+          <div id="ship-tip" class="ship-tip">
+            <div class="ship-bob">
+              <svg width="22" height="22" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path
+                  d="M15.5 4.5C21 7.2 23.2 13 22 18.8H15.5V4.5Z"
+                  fill="#FFFDF5"
+                  stroke="#FDE68A"
+                  stroke-width="0.9"
+                  stroke-linejoin="round"
+                />
+                <path
+                  d="M14.2 6.8C10.5 9.8 9.2 14 9.8 18.5H14.2V6.8Z"
+                  fill="#FEF3C7"
+                  stroke="#FCD34D"
+                  stroke-width="0.8"
+                  stroke-linejoin="round"
+                />
+                <line x1="15" y1="3.5" x2="15" y2="21.5" stroke="#F59E0B" stroke-width="1.5" stroke-linecap="round"/>
+                <path d="M15 3.5L19.8 4.9L15 6.3Z" fill="#FB7185"/>
+                <path
+                  d="M5.5 20.5H26.5L23.8 25.2C23.3 26.1 22.3 26.6 21.3 26.6H10.6C9.5 26.6 8.6 26.1 8.1 25.1L5.5 20.5Z"
+                  fill="#D97706"
+                  stroke="#FDE68A"
+                  stroke-width="1"
+                  stroke-linejoin="round"
+                />
+                <path d="M7.2 22.4H24.6" stroke="#FEF3C7" stroke-width="0.9" stroke-opacity="0.85"/>
+                <circle cx="25.5" cy="21.4" r="2.2" fill="#FBBF24" stroke="#FFFBEB" stroke-width="0.8"/>
+              </svg>
+            </div>
+          </div>
+        </div>
+        <div id="status">Đang khởi động trình phát nhạc...</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Scatter 20 twinkling cyan & gold star dots across upper half
+    (function () {
+      var stars = [
+        [42, 58, 1.4, '#22D3EE', 0.0],
+        [78, 42, 1.1, '#FDE08D', 0.7],
+        [118, 68, 1.5, '#22D3EE', 1.4],
+        [92, 102, 1.0, '#FDE08D', 2.1],
+        [160, 54, 1.2, '#22D3EE', 0.4],
+        [192, 34, 0.9, '#FDE08D', 1.8],
+        [144, 118, 1.1, '#22D3EE', 2.7],
+        [56, 134, 0.9, '#FDE08D', 1.1],
+        [24, 94, 1.2, '#22D3EE', 3.1],
+        [218, 86, 0.85, '#FDE08D', 0.9],
+        [302, 74, 0.95, '#22D3EE', 2.3],
+        [362, 56, 1.4, '#FDE08D', 0.5],
+        [404, 40, 1.2, '#22D3EE', 1.6],
+        [448, 66, 1.5, '#FDE08D', 2.5],
+        [476, 46, 1.0, '#22D3EE', 0.8],
+        [422, 94, 1.1, '#22D3EE', 1.9],
+        [468, 108, 1.3, '#FDE08D', 3.0],
+        [346, 124, 0.9, '#22D3EE', 1.2],
+        [492, 82, 0.9, '#FDE08D', 2.8],
+        [388, 136, 1.0, '#FDE08D', 0.2]
+      ];
+      var ns = 'http://www.w3.org/2000/svg';
+      var host = document.getElementById('starfield');
+      stars.forEach(function (s, idx) {
+        var c = document.createElementNS(ns, 'circle');
+        c.setAttribute('cx', String(s[0]));
+        c.setAttribute('cy', String(s[1]));
+        c.setAttribute('r', String(s[2]));
+        c.setAttribute('fill', s[3]);
+        c.setAttribute('class', 'star-dot');
+        c.style.transformOrigin = s[0] + 'px ' + s[1] + 'px';
+        c.style.animationDelay = s[4] + 's';
+        c.style.animationDuration = (3.4 + (idx % 4) * 0.65) + 's';
+        host.appendChild(c);
+      });
+    })();
+
+    (function () {
+      var currentPct = 14;
+      var exited = false;
+
+      function applyState(text, pct) {
+        if (typeof text === 'string' && text) {
+          var el = document.getElementById('status');
+          if (el) el.textContent = text;
+        }
+        if (typeof pct === 'number' && isFinite(pct)) {
+          var clamped = Math.max(8, Math.min(100, pct));
+          var fill = document.getElementById('bar-fill');
+          var ship = document.getElementById('ship-tip');
+          if (fill) fill.style.width = clamped + '%';
+          if (ship) ship.style.left = clamped + '%';
+        }
+      }
+
+      window.__setSplashState = function (text, pct) {
+        if (typeof pct === 'number' && isFinite(pct)) {
+          currentPct = Math.max(currentPct, Math.min(100, pct));
+          applyState(text, currentPct);
+        } else {
+          applyState(text);
+        }
+      };
+
+      window.__exitSplash = function () {
+        if (exited) return;
+        exited = true;
+        currentPct = 100;
+        applyState('Sẵn sàng!', 100);
+        var root = document.getElementById('splash-canvas');
+        if (root) {
+          requestAnimationFrame(function () {
+            root.classList.add('is-exiting');
+          });
+        }
+      };
+
+      setInterval(function () {
+        if (!exited && currentPct < 88) {
+          currentPct = Math.min(88, currentPct + 1.4);
+          applyState(null, currentPct);
+        }
+      }, 220);
+    })();
+  </script>
+</body>
+</html>

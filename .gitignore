@@ -1,0 +1,21 @@
+# Dependencies
+node_modules/
+
+# Build outputs
+dist/
+dist-electron/
+build-ios/
+DerivedData/
+Payload/
+*.ipa
+
+# Local portable user data & API keys (NEVER commit personal keys/library cache)
+portable-data/
+electron/converter/yt-dlp.exe
+electron/converter/*.exe
+
+# Logs & OS files
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
