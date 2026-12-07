@@ -1,0 +1,68 @@
+name: Build ToneDial iOS IPA (Unsigned)
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+      - master
+
+jobs:
+  build-ios-ipa:
+    name: Build Unsigned ToneDial.ipa
+    runs-on: macos-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: TypeScript check & Vite build
+        run: |
+          npm run build:typecheck
+          npm run build:vite
+
+      - name: Sync Capacitor iOS assets & SPM
+        run: npx cap sync ios
+
+      - name: Build unsigned iOS app bundle
+        run: |
+          xcodebuild \
+            -project ios/App/App.xcodeproj \
+            -scheme App \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath "$PWD/DerivedData" \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            build
+
+      - name: Package ToneDial.ipa
+        run: |
+          APP_PATH="$PWD/DerivedData/Build/Products/Release-iphoneos/App.app"
+          if [ ! -d "$APP_PATH" ]; then
+            echo "App.app not found at $APP_PATH"
+            find "$PWD/DerivedData" -name "*.app"
+            exit 1
+          fi
+          mkdir -p Payload
+          cp -R "$APP_PATH" Payload/App.app
+          zip -qry ToneDial.ipa Payload
+          ls -lh ToneDial.ipa
+
+      - name: Upload ToneDial.ipa artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ToneDial-iOS-Unsigned-IPA
+          path: ToneDial.ipa
+          retention-days: 30
