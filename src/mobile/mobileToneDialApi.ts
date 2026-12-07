@@ -1,5 +1,5 @@
 import { Preferences } from '@capacitor/preferences';
-import { AuraApi, LocalConfig, ScanProgress } from '../types';
+import { ToneDialApi, LocalConfig, ScanProgress } from '../types';
 import { mobileDriveService } from './googleDriveService';
 import { IS_CAPACITOR_NATIVE } from './toneDialNative';
 
@@ -40,14 +40,14 @@ async function saveLocalConfig(patch: Partial<LocalConfig>): Promise<LocalConfig
   return next;
 }
 
-export function ensureMobileAuraApi(): boolean {
-  if (!IS_CAPACITOR_NATIVE || typeof window === 'undefined' || window.auraApi) {
+export function ensureMobileToneDialApi(): boolean {
+  if (!IS_CAPACITOR_NATIVE || typeof window === 'undefined' || window.toneDialApi) {
     return false;
   }
 
   const scanListeners = new Set<(p: ScanProgress) => void>();
 
-  const mobileApi: AuraApi = {
+  const mobileApi: ToneDialApi = {
     minimizeWindow: async () => {},
     toggleMaximizeWindow: async () => false,
     closeWindow: async () => {},
@@ -267,6 +267,6 @@ export function ensureMobileAuraApi(): boolean {
     notifyAppReady: () => {}
   };
 
-  window.auraApi = mobileApi;
+  window.toneDialApi = mobileApi;
   return true;
 }

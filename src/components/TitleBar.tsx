@@ -54,8 +54,8 @@ export const TitleBar: React.FC<TitleBarProps> = React.memo(({
   const [isMaximized, setIsMaximized] = useState(false);
 
   useEffect(() => {
-    window.auraApi.isWindowMaximized().then(setIsMaximized).catch(() => {});
-    return window.auraApi.onMaximizedChange(setIsMaximized);
+    window.toneDialApi.isWindowMaximized().then(setIsMaximized).catch(() => {});
+    return window.toneDialApi.onMaximizedChange(setIsMaximized);
   }, []);
 
   const isScanning = scanProgress && !scanProgress.done;
@@ -230,21 +230,21 @@ export const TitleBar: React.FC<TitleBarProps> = React.memo(({
               </button>
             )}
             <button
-              onClick={() => window.auraApi.minimizeWindow()}
+              onClick={() => window.toneDialApi.minimizeWindow()}
               title="Thu nhỏ"
               className="w-11 h-full flex items-center justify-center text-white/65 hover:text-white hover:bg-white/[0.09] active:bg-white/[0.14] transition-colors cursor-pointer"
             >
               <Minus size={14} />
             </button>
             <button
-              onClick={() => window.auraApi.toggleMaximizeWindow()}
+              onClick={() => window.toneDialApi.toggleMaximizeWindow()}
               title={isMaximized ? 'Khôi phục' : 'Phóng to'}
               className="w-11 h-full flex items-center justify-center text-white/65 hover:text-white hover:bg-white/[0.09] active:bg-white/[0.14] transition-colors cursor-pointer"
             >
               {isMaximized ? <Copy size={12} /> : <Square size={12} />}
             </button>
             <button
-              onClick={() => window.auraApi.closeWindow()}
+              onClick={() => window.toneDialApi.closeWindow()}
               title="Đóng"
               className="w-12 h-full flex items-center justify-center text-white/65 hover:text-white hover:bg-[#e81123] active:bg-[#c50f1f] transition-colors cursor-pointer"
             >

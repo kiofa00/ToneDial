@@ -222,7 +222,7 @@ export const TrackEditModal: React.FC<TrackEditModalProps> = ({
                     </button>
                     <button
                       type="button"
-                      onClick={() => window.auraApi.showInExplorer(track.file).catch(() => {})}
+                      onClick={() => window.toneDialApi.showInExplorer(track.file).catch(() => {})}
                       className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/[0.08] hover:bg-white/15 text-xs font-medium text-sky-200 transition cursor-pointer"
                     >
                       <FolderOpen size={13} />

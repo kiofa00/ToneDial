@@ -524,14 +524,14 @@ html.gear5-theme header {
 }
 
 /* Sleek volume/range slider */
-input[type='range'].aura-slider {
+input[type='range'].tonedial-slider {
   -webkit-appearance: none;
   appearance: none;
   background: transparent;
   cursor: pointer;
 }
 
-input[type='range'].aura-slider::-webkit-slider-thumb {
+input[type='range'].tonedial-slider::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
   width: 11px;
@@ -542,7 +542,7 @@ input[type='range'].aura-slider::-webkit-slider-thumb {
   transition: transform 0.15s ease;
 }
 
-input[type='range'].aura-slider:hover::-webkit-slider-thumb {
+input[type='range'].tonedial-slider:hover::-webkit-slider-thumb {
   transform: scale(1.25);
 }
 

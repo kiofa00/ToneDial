@@ -199,7 +199,7 @@ export interface TrackMetadataUpdateResult {
   clearedCaches: boolean;
 }
 
-export interface AuraApi {
+export interface ToneDialApi {
   minimizeWindow: () => Promise<void>;
   toggleMaximizeWindow: () => Promise<boolean>;
   closeWindow: () => Promise<void>;
@@ -271,6 +271,6 @@ export interface AuraApi {
 
 declare global {
   interface Window {
-    auraApi: AuraApi;
+    toneDialApi: ToneDialApi;
   }
 }

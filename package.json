@@ -1,5 +1,5 @@
 {
-  "name": "aura-music",
+  "name": "tonedial",
   "version": "1.0.0",
   "description": "Modern portable Windows music player with synced lyrics for Google Drive MP3 library",
   "main": "electron/main.js",

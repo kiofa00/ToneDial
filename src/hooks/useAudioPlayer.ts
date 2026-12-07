@@ -611,7 +611,7 @@ export function useAudioPlayer({
         setDuration(audio.duration);
         emitTime(audio.currentTime || 0, audio.duration);
         if (currentTrack) {
-          window.auraApi.updateTrackDuration(currentTrack.file, audio.duration).catch(() => {});
+          window.toneDialApi.updateTrackDuration(currentTrack.file, audio.duration).catch(() => {});
         }
       }
     };
@@ -670,7 +670,7 @@ export function useAudioPlayer({
   }, [currentTrack, coverMap, togglePlayPause, handleNext, handlePrev]);
 
   useEffect(() => {
-    return window.auraApi.onMediaCommand(cmd => {
+    return window.toneDialApi.onMediaCommand(cmd => {
       if (cmd === 'play-pause') togglePlayPause();
       else if (cmd === 'next') handleNext(false);
       else if (cmd === 'prev') handlePrev();

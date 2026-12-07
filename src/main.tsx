@@ -2,13 +2,13 @@ import React from 'react';
 import ReactDOM from 'react-dom/client';
 import App from './App';
 import { MiniPlayerIsland } from './components/MiniPlayerIsland';
-import { ensureMobileAuraApi } from './mobile/mobileAuraApi';
+import { ensureMobileToneDialApi } from './mobile/mobileToneDialApi';
 import { IS_CAPACITOR_NATIVE } from './mobile/toneDialNative';
-import { ensureWebAuraApi } from './webAuraApi';
+import { ensureWebToneDialApi } from './webToneDialApi';
 import './index.css';
 
-ensureMobileAuraApi();
-ensureWebAuraApi();
+ensureMobileToneDialApi();
+ensureWebToneDialApi();
 
 if (IS_CAPACITOR_NATIVE && typeof document !== 'undefined') {
   document.documentElement.classList.add('ios-native');

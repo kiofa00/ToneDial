@@ -98,7 +98,7 @@ export const LyricsEditorModal: React.FC<LyricsEditorModalProps> = ({
     if (!query.trim()) return;
     setSearching(true);
     try {
-      const items = await window.auraApi.searchLyrics(query);
+      const items = await window.toneDialApi.searchLyrics(query);
       setResults(sortSearchCandidates(items, track));
     } finally {
       setSearching(false);
@@ -109,7 +109,7 @@ export const LyricsEditorModal: React.FC<LyricsEditorModalProps> = ({
     if (!track) return;
     setSaving(true);
     try {
-      const saved = await window.auraApi.saveCustomLyrics(track.file, { lrclibCandidate: cand });
+      const saved = await window.toneDialApi.saveCustomLyrics(track.file, { lrclibCandidate: cand });
       onSaved(saved);
       onClose();
     } finally {
@@ -122,7 +122,7 @@ export const LyricsEditorModal: React.FC<LyricsEditorModalProps> = ({
     setSaving(true);
     setAiStatus(null);
     try {
-      const saved = await window.auraApi.saveCustomLyrics(track.file, {
+      const saved = await window.toneDialApi.saveCustomLyrics(track.file, {
         text: '',
         instrumental: true
       });
@@ -149,7 +149,7 @@ export const LyricsEditorModal: React.FC<LyricsEditorModalProps> = ({
     setSaving(true);
     setAiStatus(null);
     try {
-      const saved = await window.auraApi.saveCustomLyrics(track.file, {
+      const saved = await window.toneDialApi.saveCustomLyrics(track.file, {
         text: trimmed,
         matchedTitle: track.title,
         matchedArtist: track.artist
@@ -181,7 +181,7 @@ export const LyricsEditorModal: React.FC<LyricsEditorModalProps> = ({
       const trimmed = manualText.trim();
       const rawHint =
         trimmed && !/\[\d{1,3}:\d{2}(?:[.:]\d{1,3})?\]/.test(trimmed) ? trimmed : '';
-      const res = await window.auraApi.generateAiLyrics(track, rawHint, referenceUrl.trim());
+      const res = await window.toneDialApi.generateAiLyrics(track, rawHint, referenceUrl.trim());
       setManualText(res.lrcText);
       const label =
         res.providerUsed === 'groq+gemini'

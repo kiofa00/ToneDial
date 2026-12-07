@@ -31,17 +31,17 @@ export const MiniPlayerIsland: React.FC<MiniPlayerIslandProps> = ({
   useEffect(() => {
     if (!isStandalone) return;
     let mounted = true;
-    window.auraApi
+    window.toneDialApi
       .getMiniState()
       .then(initial => {
         if (mounted && initial) setIpcState(initial);
       })
       .catch(() => {});
 
-    const unsubState = window.auraApi.onMiniState(next => {
+    const unsubState = window.toneDialApi.onMiniState(next => {
       if (mounted && next) setIpcState(next);
     });
-    const unsubReveal = window.auraApi.onMiniReveal(nextRevealed => {
+    const unsubReveal = window.toneDialApi.onMiniReveal(nextRevealed => {
       if (mounted) setRevealed(nextRevealed);
     });
     return () => {
@@ -54,7 +54,7 @@ export const MiniPlayerIsland: React.FC<MiniPlayerIslandProps> = ({
   const state = externalState ?? ipcState;
   const dispatch = (cmd: MiniCommand) => {
     if (onCommand) onCommand(cmd);
-    else window.auraApi.sendMiniCommand(cmd).catch(() => {});
+    else window.toneDialApi.sendMiniCommand(cmd).catch(() => {});
   };
 
   const pct =

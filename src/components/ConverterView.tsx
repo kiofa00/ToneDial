@@ -58,14 +58,14 @@ export const ConverterView: React.FC<ConverterViewProps> = ({
 
   useEffect(() => {
     let mounted = true;
-    window.auraApi
+    window.toneDialApi
       .getConverterState()
       .then(initial => {
         if (mounted) setState(initial);
       })
       .catch(() => {});
 
-    const unsub = window.auraApi.onConverterProgress(next => {
+    const unsub = window.toneDialApi.onConverterProgress(next => {
       if (mounted) setState(next);
     });
     return () => {
@@ -92,7 +92,7 @@ export const ConverterView: React.FC<ConverterViewProps> = ({
     const validCount =
       parsedCount && Number.isFinite(parsedCount) && parsedCount > 0 ? parsedCount : undefined;
 
-    const result = await window.auraApi.startConverter({
+    const result = await window.toneDialApi.startConverter({
       url: trimmedUrl,
       count: validCount,
       moveToDrive
@@ -111,11 +111,11 @@ export const ConverterView: React.FC<ConverterViewProps> = ({
   const handleSync = async () => {
     if (isRunning) return;
     setRescanBanner(null);
-    await window.auraApi.syncConverterSession();
+    await window.toneDialApi.syncConverterSession();
   };
 
   const handleCancel = async () => {
-    await window.auraApi.cancelConverter();
+    await window.toneDialApi.cancelConverter();
   };
 
   const stageLabel = STAGE_LABELS[state.stage] || 'Đang xử lý...';
@@ -311,7 +311,7 @@ export const ConverterView: React.FC<ConverterViewProps> = ({
             <GlassButton
               variant="pill"
               size="md"
-              onClick={() => window.auraApi.openFolder(state.saveDir)}
+              onClick={() => window.toneDialApi.openFolder(state.saveDir)}
               title={state.saveDir}
             >
               <FolderOpen className="w-4 h-4 text-white/70" />

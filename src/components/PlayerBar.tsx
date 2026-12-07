@@ -439,7 +439,7 @@ export const PlayerBar: React.FC<PlayerBarProps> = React.memo(
                 step={0.02}
                 value={isMuted ? 0 : volume}
                 onChange={e => onVolumeChange(parseFloat(e.target.value))}
-                className="hidden md:block w-14 lg:w-20 h-1 rounded-full aura-slider"
+                className="hidden md:block w-14 lg:w-20 h-1 rounded-full tonedial-slider"
                 style={{
                   background: `linear-gradient(to right, #ffffff ${(isMuted ? 0 : volume) * 100}%, rgba(255,255,255,0.2) 0%)`
                 }}

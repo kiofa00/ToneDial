@@ -150,11 +150,11 @@ export function App() {
   );
 
   useEffect(() => {
-    const unsubProgress = window.auraApi.onScanProgress(p => {
+    const unsubProgress = window.toneDialApi.onScanProgress(p => {
       setScanProgress(p);
     });
 
-    window.auraApi.getBootstrap().then(data => {
+    window.toneDialApi.getBootstrap().then(data => {
       setBootstrap(data);
       setTracks(data.tracks);
       setMusicDir(data.musicDir);
@@ -165,7 +165,7 @@ export function App() {
       setKaraokeMode(data.localConfig.karaokeMode ?? true);
       setGear5Mode(Boolean(data.localConfig.gear5Mode));
 
-      window.auraApi
+      window.toneDialApi
         .scanLibrary()
         .then(res => {
           setMusicDir(res.musicDir);
@@ -173,7 +173,7 @@ export function App() {
             setTracks(res.tracks);
           }
           if (IS_CAPACITOR_NATIVE) {
-            window.auraApi
+            window.toneDialApi
               .getBootstrap()
               .then(latest => setUserData(latest.userData))
               .catch(() => {});
@@ -182,28 +182,28 @@ export function App() {
         .catch(() => {});
 
       setTimeout(() => {
-        window.auraApi.getStats().then(setStats).catch(() => {});
+        window.toneDialApi.getStats().then(setStats).catch(() => {});
       }, 1200);
 
       requestAnimationFrame(() => {
         requestAnimationFrame(() => {
-          window.auraApi.notifyAppReady();
+          window.toneDialApi.notifyAppReady();
         });
       });
     }).catch(() => {
-      window.auraApi.notifyAppReady();
+      window.toneDialApi.notifyAppReady();
     });
 
     return () => unsubProgress();
   }, []);
 
   const handleRecordPlay = useCallback((file: string) => {
-    window.auraApi.recordPlay(file).then(setUserData).catch(() => {});
+    window.toneDialApi.recordPlay(file).then(setUserData).catch(() => {});
   }, []);
 
   const handleConfigChange = useCallback(
     (patch: Partial<BootstrapData['localConfig']>) => {
-      window.auraApi.updateLocalConfig(patch).catch(() => {});
+      window.toneDialApi.updateLocalConfig(patch).catch(() => {});
     },
     []
   );
@@ -226,7 +226,7 @@ export function App() {
   const requestCover = useCallback((track: Track) => {
     if (!track || requestedCoversRef.current.has(track.file)) return;
     requestedCoversRef.current.add(track.file);
-    window.auraApi
+    window.toneDialApi
       .getCoverUrl(track)
       .then(url => {
         if (url) {
@@ -251,7 +251,7 @@ export function App() {
 
     let cancelled = false;
     setLyricsLoading(true);
-    window.auraApi
+    window.toneDialApi
       .getLyrics(track)
       .then(res => {
         if (!cancelled) setLyrics(res);
@@ -291,7 +291,7 @@ export function App() {
     let cancelled = false;
     let settledSuccess = false;
     setTranslationLoading(true);
-    window.auraApi
+    window.toneDialApi
       .translateLyrics(track, lyrics)
       .then(translated => {
         if (!cancelled && translated) {
@@ -422,7 +422,7 @@ export function App() {
   }, [tracks]);
 
   const handleToggleFavorite = useCallback((file: string) => {
-    window.auraApi.toggleFavorite(file).then(setUserData).catch(() => {});
+    window.toneDialApi.toggleFavorite(file).then(setUserData).catch(() => {});
   }, []);
 
   const handleToggleCurrentFavorite = useCallback(() => {
@@ -436,8 +436,8 @@ export function App() {
     if (!t) return;
     setLyricsLoading(true);
     try {
-      await window.auraApi.clearLyricsCache(t.file);
-      const res = await window.auraApi.getLyrics(t);
+      await window.toneDialApi.clearLyricsCache(t.file);
+      const res = await window.toneDialApi.getLyrics(t);
       setLyrics(res);
     } finally {
       setLyricsLoading(false);
@@ -449,38 +449,38 @@ export function App() {
     if (!t) return;
     setLyricsLoading(true);
     try {
-      const removed = await window.auraApi.saveCustomLyrics(t.file, {
+      const removed = await window.toneDialApi.saveCustomLyrics(t.file, {
         text: '',
         instrumental: true
       });
       setLyrics(removed);
-      window.auraApi.getStats().then(setStats).catch(() => {});
+      window.toneDialApi.getStats().then(setStats).catch(() => {});
     } finally {
       setLyricsLoading(false);
     }
   }, [player.currentTrack]);
 
   const handleShowInExplorer = useCallback((track: Track) => {
-    window.auraApi.showInExplorer(track.file).catch(() => {});
+    window.toneDialApi.showInExplorer(track.file).catch(() => {});
   }, []);
 
   const handleRescan = useCallback(async () => {
-    const res = await window.auraApi.scanLibrary();
+    const res = await window.toneDialApi.scanLibrary();
     setMusicDir(res.musicDir);
     setTracks(res.tracks);
     if (IS_CAPACITOR_NATIVE) {
-      const latest = await window.auraApi.getBootstrap().catch(() => null);
+      const latest = await window.toneDialApi.getBootstrap().catch(() => null);
       if (latest) {
         setBootstrap(latest);
         setUserData(latest.userData);
       }
     }
-    const s = await window.auraApi.getStats();
+    const s = await window.toneDialApi.getStats();
     setStats(s);
   }, []);
 
   const handleAddToPlaylist = useCallback((plId: string, file: string) => {
-    window.auraApi.addTrackToPlaylist(plId, file).then(setUserData);
+    window.toneDialApi.addTrackToPlaylist(plId, file).then(setUserData);
   }, []);
 
   const handleSelectGenre = useCallback(
@@ -515,8 +515,8 @@ export function App() {
       else if (cmd.type === 'seek') player.seekTo(cmd.time);
       else if (cmd.type === 'restore' || cmd.type === 'close') {
         if (IS_ELECTRON) {
-          if (cmd.type === 'restore') window.auraApi.restoreMainWindow().catch(() => {});
-          else window.auraApi.closeMiniPlayer().catch(() => {});
+          if (cmd.type === 'restore') window.toneDialApi.restoreMainWindow().catch(() => {});
+          else window.toneDialApi.closeMiniPlayer().catch(() => {});
         } else {
           setWebMiniOpen(false);
         }
@@ -527,14 +527,14 @@ export function App() {
 
   const handleOpenMiniPlayer = useCallback(() => {
     if (IS_ELECTRON) {
-      window.auraApi.openMiniPlayer().catch(() => {});
+      window.toneDialApi.openMiniPlayer().catch(() => {});
     } else {
       setWebMiniOpen(prev => !prev);
     }
   }, []);
 
   useEffect(() => {
-    return window.auraApi.onMiniCommand(cmd => {
+    return window.toneDialApi.onMiniCommand(cmd => {
       handleMiniCommand(cmd);
     });
   }, [handleMiniCommand]);
@@ -583,7 +583,7 @@ export function App() {
       lastPushMs = now;
       lastLyricText = snap.lyricLine || '';
       if (IS_ELECTRON) {
-        window.auraApi.pushMiniState(snap);
+        window.toneDialApi.pushMiniState(snap);
       } else if (webMiniOpen) {
         setWebMiniState(snap);
       }
@@ -615,7 +615,7 @@ export function App() {
   const handleToggleRomanization = useCallback(() => {
     setShowRomanization(prev => {
       const next = !prev;
-      window.auraApi.updateLocalConfig({ showRomanization: next }).catch(() => {});
+      window.toneDialApi.updateLocalConfig({ showRomanization: next }).catch(() => {});
       return next;
     });
   }, []);
@@ -626,7 +626,7 @@ export function App() {
       if (next) {
         translationAttemptedRef.current = null;
       }
-      window.auraApi.updateLocalConfig({ showTranslation: next }).catch(() => {});
+      window.toneDialApi.updateLocalConfig({ showTranslation: next }).catch(() => {});
       return next;
     });
   }, []);
@@ -644,7 +644,7 @@ export function App() {
       if (next) {
         playDrumsOfLiberation();
       }
-      window.auraApi.updateLocalConfig({ gear5Mode: next }).catch(() => {});
+      window.toneDialApi.updateLocalConfig({ gear5Mode: next }).catch(() => {});
       return next;
     });
   }, []);
@@ -652,13 +652,13 @@ export function App() {
   const handleToggleKaraokeMode = useCallback(() => {
     setKaraokeMode(prev => {
       const next = !prev;
-      window.auraApi.updateLocalConfig({ karaokeMode: next }).catch(() => {});
+      window.toneDialApi.updateLocalConfig({ karaokeMode: next }).catch(() => {});
       return next;
     });
   }, []);
 
   const handleSelectMusicDir = useCallback(async () => {
-    const res = await window.auraApi.selectMusicDir();
+    const res = await window.toneDialApi.selectMusicDir();
     if (res) {
       setMusicDir(res.musicDir);
       setTracks(res.tracks);
@@ -671,7 +671,7 @@ export function App() {
       geminiApiKey: string;
       groqApiKey: string;
     }) => {
-      const updated = await window.auraApi.updateLocalConfig(patch);
+      const updated = await window.toneDialApi.updateLocalConfig(patch);
       setBootstrap(prev => (prev ? { ...prev, localConfig: updated } : prev));
     },
     []
@@ -692,8 +692,8 @@ export function App() {
     try {
       const rawHint =
         lyrics?.plainText && !lyrics?.synced ? lyrics.plainText : '';
-      const res = await window.auraApi.generateAiLyrics(track, rawHint);
-      const saved = await window.auraApi.saveCustomLyrics(track.file, {
+      const res = await window.toneDialApi.generateAiLyrics(track, rawHint);
+      const saved = await window.toneDialApi.saveCustomLyrics(track.file, {
         text: res.lrcText,
         matchedTitle: track.title,
         matchedArtist: track.artist
@@ -709,7 +709,7 @@ export function App() {
 
   const handleSaveTrackMetadata = useCallback(
     async (file: string, patch: TrackMetadataPatch) => {
-      const res = await window.auraApi.updateTrackMetadata(file, patch);
+      const res = await window.toneDialApi.updateTrackMetadata(file, patch);
       const updated = res.track;
       setTracks(prev => {
         const next = prev.map(t => (t.file === file ? updated : t));
@@ -730,14 +730,14 @@ export function App() {
         requestCover(updated);
         if (player.currentTrack?.file === file) {
           setLyricsLoading(true);
-          window.auraApi
+          window.toneDialApi
             .getLyrics(updated)
             .then(setLyrics)
             .catch(() => {})
             .finally(() => setLyricsLoading(false));
         }
       }
-      window.auraApi.getStats().then(setStats).catch(() => {});
+      window.toneDialApi.getStats().then(setStats).catch(() => {});
     },
     [player, requestCover]
   );
@@ -758,7 +758,7 @@ export function App() {
       if (wasPlayingThis) {
         await new Promise(r => setTimeout(r, 140));
       }
-      const res = await window.auraApi.deleteTrack(file);
+      const res = await window.toneDialApi.deleteTrack(file);
       setTracks(prev => prev.filter(t => t.file !== file));
       if (res && res.userData) {
         setUserData(res.userData);
@@ -774,7 +774,7 @@ export function App() {
         setImmersiveOpen(false);
       }
       setDeletingTrack(null);
-      window.auraApi.getStats().then(setStats).catch(() => {});
+      window.toneDialApi.getStats().then(setStats).catch(() => {});
     } catch (err: any) {
       setDeleteError(err?.message ? String(err.message) : 'Không thể xóa bài hát.');
     } finally {
@@ -783,7 +783,7 @@ export function App() {
   }, [deletingTrack, deleteInProgress, player]);
 
   const handleResetMusicDir = useCallback(async () => {
-    const res = await window.auraApi.resetMusicDir();
+    const res = await window.toneDialApi.resetMusicDir();
     setMusicDir(res.musicDir);
     setTracks(res.tracks);
   }, []);
@@ -817,7 +817,7 @@ export function App() {
   const handleRemoveFromActivePlaylist = useCallback(
     (file: string) => {
       if (activePlaylist) {
-        window.auraApi.removeTrackFromPlaylist(activePlaylist.id, file).then(setUserData);
+        window.toneDialApi.removeTrackFromPlaylist(activePlaylist.id, file).then(setUserData);
       }
     },
     [activePlaylist]
@@ -843,7 +843,7 @@ export function App() {
         </button>
         <button
           onClick={async () => {
-            const next = await window.auraApi.deletePlaylist(activePlaylist.id);
+            const next = await window.toneDialApi.deletePlaylist(activePlaylist.id);
             setUserData(next);
             navigate({ type: 'home' });
           }}
@@ -1302,10 +1302,10 @@ export function App() {
           onClose={() => setPlaylistModal(p => ({ ...p, open: false }))}
           onSubmit={async name => {
             if (playlistModal.mode === 'create') {
-              const next = await window.auraApi.createPlaylist(name);
+              const next = await window.toneDialApi.createPlaylist(name);
               setUserData(next);
             } else if (playlistModal.playlistId) {
-              const next = await window.auraApi.renamePlaylist(playlistModal.playlistId, name);
+              const next = await window.toneDialApi.renamePlaylist(playlistModal.playlistId, name);
               setUserData(next);
             }
           }}

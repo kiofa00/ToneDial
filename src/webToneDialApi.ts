@@ -1,4 +1,4 @@
-import { AuraApi } from './types';
+import { ToneDialApi } from './types';
 
 async function postJson<T>(endpoint: string, body: unknown = {}): Promise<T> {
   const res = await fetch(`/api${endpoint}`, {
@@ -50,13 +50,13 @@ function subscribeSse<T>(eventName: string, cb: (data: T) => void): () => void {
 }
 
 /**
- * Installs a browser-compatible window.auraApi implementation backed by the
+ * Installs a browser-compatible window.toneDialApi implementation backed by the
  * Vite dev server's /api/* endpoints when running outside Electron.
  */
-export function ensureWebAuraApi(): void {
-  if (typeof window === 'undefined' || window.auraApi) return;
+export function ensureWebToneDialApi(): void {
+  if (typeof window === 'undefined' || window.toneDialApi) return;
 
-  const webApi: AuraApi = {
+  const webApi: ToneDialApi = {
     minimizeWindow: async () => {},
     toggleMaximizeWindow: async () => false,
     closeWindow: async () => {},
@@ -133,5 +133,5 @@ export function ensureWebAuraApi(): void {
     notifyAppReady: () => {}
   };
 
-  window.auraApi = webApi;
+  window.toneDialApi = webApi;
 }

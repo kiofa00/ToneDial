@@ -175,7 +175,7 @@ export const SettingsView: React.FC<SettingsViewProps> = React.memo(({
             </button>
             {musicDir && (
               <button
-                onClick={() => window.auraApi.openFolder(musicDir)}
+                onClick={() => window.toneDialApi.openFolder(musicDir)}
                 className="px-3.5 py-2 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] text-xs font-medium text-white/75 transition cursor-pointer"
               >
                 Mở trong Explorer
@@ -325,7 +325,7 @@ export const SettingsView: React.FC<SettingsViewProps> = React.memo(({
             <div className="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-lg bg-black/25">
               <span>Dữ liệu Portable (đồng bộ qua Drive):</span>
               <button
-                onClick={() => window.auraApi.openFolder(portableDataDir)}
+                onClick={() => window.toneDialApi.openFolder(portableDataDir)}
                 className="font-mono text-white/80 hover:text-white underline truncate max-w-full @md:max-w-md cursor-pointer"
               >
                 {portableDataDir}
